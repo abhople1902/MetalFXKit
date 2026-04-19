@@ -39,7 +39,22 @@ public enum MetalFX {
             shader: "fadeTransition",
             from: imageA,
             to: imageB,
-            params: [progress]
+            progress: progress
+        )
+    }
+    
+    @available(iOS 13.0.0, *)
+    public static func directionalWipe(
+        from: UIImage,
+        to: UIImage,
+        progress: Float
+    ) async throws -> UIImage {
+
+        try MetalRenderer.runTransition(
+            shader: "directionalWipe",
+            from: from,
+            to: to,
+            progress: progress
         )
     }
 }

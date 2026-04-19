@@ -14,23 +14,26 @@ public struct TransitionAnimator {
     @available(iOS 13.0, *)
     public static func animate(
         duration: Double,
-        steps: Int = 30,
+        steps: Int = 30, // can keep but no longer critical
         render: @escaping @Sendable (Float) async -> UIImage?,
         update: @escaping @MainActor (UIImage?) -> Void
     ) {
         Task {
-            let frameTime = duration / Double(steps)
+            let start = CACurrentMediaTime()
 
-            for step in 0...steps {
-                let progress = Float(step) / Float(steps)
+            while true {
+                let elapsed = CACurrentMediaTime() - start
+                let progress = Float(min(elapsed / duration, 1.0))
 
                 let image = await render(progress)
-
                 await update(image)
 
-                try? await Task.sleep(
-                    nanoseconds: UInt64(frameTime * 1_000_000_000)
-                )
+                if progress >= 1.0 {
+                    break
+                }
+
+                // small delay to avoid tight loop (not frame-defining anymore)
+                try? await Task.sleep(nanoseconds: 16_000_000) // ~60 FPS cap
             }
         }
     }
